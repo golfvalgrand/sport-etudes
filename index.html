@@ -36,35 +36,46 @@
 <script>
 (function(){
   var URL_EXEC = "https://script.google.com/macros/s/AKfycbz4zTJClO4PccX0FPbPgZnED7Gwa3UrePuLNxmHIhjhcKk8opadGqGtFOOGpya9qjlE-Q/exec";
-  var CLE_REQUISE = true;
   var acc = document.getElementById("accueil"), app = document.getElementById("app");
 
-  var k = new URLSearchParams(location.search).get("k");
-  try { if (k) localStorage.setItem("cle", k); else k = localStorage.getItem("cle"); } catch (e) {}
+  var k = null;
+  try { k = new URLSearchParams(location.search).get("k") || localStorage.getItem("cle"); } catch (e) {}
 
   var autonome = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   function ouvrir(){
     acc.style.display = "none";
-    app.src = URL_EXEC + (k ? "?k=" + encodeURIComponent(k) : "");
+    app.src = URL_EXEC + "?k=" + encodeURIComponent(k);
     app.style.display = "block";
   }
-
-  if (CLE_REQUISE && !k) {
-    acc.innerHTML = '<img src="tete-512.png" alt=""><h1>Lien incomplet</h1><p class="sous err">Ouvre l’app avec ton lien personnel envoyé par ton entraîneur.</p>';
-    return;
+  function demanderCle(msg){
+    app.style.display = "none"; app.removeAttribute("src"); acc.style.display = "flex";
+    acc.innerHTML = '<img src="tete-512.png" alt=""><h1>Suivi SE VG</h1><p class="sous">Sport-études ValGrand</p>' +
+      '<div class="carte"><h2>Ta clé personnelle</h2>' +
+      (msg ? '<p style="color:#B85A1B;margin:0 0 8px;font-size:14px">' + msg + '</p>' : '') +
+      '<p style="margin:0 0 10px;font-size:14px">Ton prénom suivi de ton année de naissance, sans espace (exemple : prenom2010).</p>' +
+      '<input id="cle" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%;font-size:17px;padding:12px;border:1px solid #cdbf98;border-radius:10px">' +
+      '</div><button class="btn" id="ok">Entrer</button>';
+    var go = function(){ var v = document.getElementById("cle").value.trim().toLowerCase().replace(/\s+/g, "");
+      if (!v) return; k = v; try { localStorage.setItem("cle", k); } catch (e) {} ouvrir(); };
+    document.getElementById("ok").onclick = go;
+    document.getElementById("cle").onkeydown = function(e){ if (e.key === "Enter") go(); };
   }
-  if (autonome) { ouvrir(); return; }
+  window.addEventListener("message", function(e){
+    if (e.data === "suivi-cle-invalide") { try { localStorage.removeItem("cle"); } catch (x) {} k = null; demanderCle("Clé incorrecte, vérifie-la."); }
+  });
+
+  if (autonome) { if (k) ouvrir(); else demanderCle(); return; }
 
   var etapes = ios
-    ? '<h2>Installer sur iPhone (Safari)</h2><ol><li>Touche le bouton <b>Partager</b> ⬆︎ (ou les 3 traits à gauche de l’adresse).</li><li>Choisis <b>Sur l’écran d’accueil</b>.</li><li>Touche <b>Ajouter</b>, puis ouvre l’app depuis l’icône.</li></ol>'
-    : '<h2>Installer sur Android (Chrome)</h2><ol><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</li><li>Ouvre l’app depuis l’icône.</li></ol>';
+    ? '<h2>Installer sur iPhone (Safari)</h2><ol><li>Touche le bouton <b>Partager</b> ⬆︎ (ou les 3 traits à gauche de l’adresse).</li><li>Choisis <b>Sur l’écran d’accueil</b>.</li><li>Touche <b>Ajouter</b>, puis ouvre l’app depuis l’icône.</li><li>À la première ouverture, tape ta clé.</li></ol>'
+    : '<h2>Installer sur Android (Chrome)</h2><ol><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</li><li>Ouvre l’app depuis l’icône.</li><li>À la première ouverture, tape ta clé.</li></ol>';
   acc.innerHTML = '<img src="tete-512.png" alt="">' +
     '<h1>Suivi SE VG</h1><p class="sous">Sport-études ValGrand</p>' +
     '<div class="carte">' + etapes + '</div>' +
     '<button class="lien" id="go">Ouvrir sans installer</button>';
-  document.getElementById("go").onclick = ouvrir;
+  document.getElementById("go").onclick = function(){ if (k) ouvrir(); else demanderCle(); };
 })();
 </script>
 </body>
