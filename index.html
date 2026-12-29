@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi SE VG</title>
+<meta name="description" content="Suivi sport-études ValGrand : forme du matin, séances, programme, perfs et technique.">
+<meta name="theme-color" content="#303B4C">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="tete-192.png">
+<link rel="apple-touch-icon" href="tete-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Suivi SE VG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{--fond:#E9D7AA;--ardoise:#303B4C;--or:#E3C56E;--bleu:#475872}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fond);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ardoise)}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+  #accueil{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+  #accueil img{width:132px;height:132px;border-radius:28px;box-shadow:0 8px 24px rgba(48,59,76,.25)}
+  h1{font-size:24px;margin:18px 0 4px}
+  .sous{margin:0 0 20px;color:var(--bleu);font-size:15px}
+  .carte{background:#fff;border-radius:16px;padding:16px 18px;max-width:380px;width:100%;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .carte h2{font-size:15px;margin:0 0 8px}
+  .carte ol{margin:0;padding-left:20px;font-size:15px;line-height:1.55}
+  .btn{display:inline-block;margin-top:18px;background:var(--ardoise);color:var(--or);border:0;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:600;cursor:pointer}
+  .lien{margin-top:12px;background:none;border:0;color:var(--bleu);text-decoration:underline;font-size:14px;cursor:pointer}
+  .err{max-width:380px}
+</style>
+</head>
+<body>
+<iframe id="app" title="Suivi SE VG" allow="clipboard-write"></iframe>
+<div id="accueil"></div>
+<script>
+(function(){
+  var URL_EXEC = "https://script.google.com/macros/s/AKfycbz4zTJClO4PccX0FPbPgZnED7Gwa3UrePuLNxmHIhjhcKk8opadGqGtFOOGpya9qjlE-Q/exec";
+  var CLE_REQUISE = true;
+  var acc = document.getElementById("accueil"), app = document.getElementById("app");
+
+  var k = new URLSearchParams(location.search).get("k");
+  try { if (k) localStorage.setItem("cle", k); else k = localStorage.getItem("cle"); } catch (e) {}
+
+  var autonome = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function ouvrir(){
+    acc.style.display = "none";
+    app.src = URL_EXEC + (k ? "?k=" + encodeURIComponent(k) : "");
+    app.style.display = "block";
+  }
+
+  if (CLE_REQUISE && !k) {
+    acc.innerHTML = '<img src="tete-512.png" alt=""><h1>Lien incomplet</h1><p class="sous err">Ouvre l’app avec ton lien personnel envoyé par ton entraîneur.</p>';
+    return;
+  }
+  if (autonome) { ouvrir(); return; }
+
+  var etapes = ios
+    ? '<h2>Installer sur iPhone (Safari)</h2><ol><li>Touche le bouton <b>Partager</b> ⬆︎ (ou les 3 traits à gauche de l’adresse).</li><li>Choisis <b>Sur l’écran d’accueil</b>.</li><li>Touche <b>Ajouter</b>, puis ouvre l’app depuis l’icône.</li></ol>'
+    : '<h2>Installer sur Android (Chrome)</h2><ol><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l’application</b> (ou <b>Ajouter à l’écran d’accueil</b>).</li><li>Ouvre l’app depuis l’icône.</li></ol>';
+  acc.innerHTML = '<img src="tete-512.png" alt="">' +
+    '<h1>Suivi SE VG</h1><p class="sous">Sport-études ValGrand</p>' +
+    '<div class="carte">' + etapes + '</div>' +
+    '<button class="lien" id="go">Ouvrir sans installer</button>';
+  document.getElementById("go").onclick = ouvrir;
+})();
+</script>
+</body>
+</html>
