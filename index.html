@@ -69,6 +69,7 @@
     document.getElementById("cle").onkeydown = function(e){ if (e.key === "Enter") go(); };
   }
   window.addEventListener("message", function(e){
+    if (e.data === "suivi-changer-cle") { try { localStorage.removeItem("cle"); } catch (x) {} k = null; demanderCle(); return; }
     if (e.data === "suivi-cle-invalide") { try { localStorage.removeItem("cle"); } catch (x) {} k = null; demanderCle("Clé incorrecte, vérifie-la."); }
   });
 
